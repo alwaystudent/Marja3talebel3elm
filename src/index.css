@@ -1,0 +1,219 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Amiri", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+
+  --color-canvas: #F8F6F1;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F1EFE9;
+  --color-ink: #102A3E;
+  --color-ink-muted: #5A6B78;
+  --color-border-soft: #E3DFD6;
+  --color-petrol: #134E5E;
+  --color-petrol-deep: #0E3B47;
+  --color-champagne: #B0893D;
+  --color-champagne-soft: #FBF6EC;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: #F8F6F1;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 15% -5%, rgba(19, 78, 94, 0.055), transparent 60%),
+      radial-gradient(ellipse 65% 40% at 88% 0%, rgba(176, 137, 61, 0.075), transparent 55%);
+    background-attachment: fixed;
+    line-height: 1.7;
+  }
+
+  html.dark body {
+    background-color: #0C161F;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 18% -5%, rgba(27, 107, 128, 0.16), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 86% 0%, rgba(212, 175, 99, 0.09), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  /* Consistent UI typography hierarchy across all screens */
+  h1, h2, h3, h4 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #134E5E;
+  }
+
+  .dark button, .dark a, .dark select, .dark input, .dark textarea {
+    outline-color: #D4AF63;
+  }
+}
+
+/* Explicit classical serif strictly for brand wordmark, poetic display, & evidence quotes */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+}
+
+/* Harmonized Arabic typographic scale tokens */
+.type-hero {
+  font-size: clamp(1.95rem, 3vw, 2.65rem);
+  line-height: 1.32;
+  font-weight: 700;
+}
+
+.type-section {
+  font-size: clamp(1.375rem, 1.8vw, 1.65rem);
+  line-height: 1.38;
+  font-weight: 700;
+}
+
+.type-modal-title {
+  font-size: clamp(1.3rem, 1.7vw, 1.55rem);
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.type-card-title {
+  font-size: 1.125rem;
+  line-height: 1.48;
+  font-weight: 700;
+}
+
+.type-subhead {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.type-body {
+  font-size: 0.9375rem;
+  line-height: 1.82;
+}
+
+.type-meta {
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Subtle Islamic geometric eight-point star motif */
+.islamic-lattice {
+  background-image: url("data:image/svg+xml,%3Csvg width='76' height='76' viewBox='0 0 76 76' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23134E5E' stroke-opacity='0.048' stroke-width='0.85'%3E%3Cpath d='M38 6 L46 30 L70 38 L46 46 L38 70 L30 46 L6 38 L30 30 Z'/%3E%3Crect x='23' y='23' width='30' height='30' transform='rotate(45 38 38)'/%3E%3Ccircle cx='38' cy='38' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 76px 76px;
+}
+
+.dark .islamic-lattice {
+  background-image: url("data:image/svg+xml,%3Csvg width='76' height='76' viewBox='0 0 76 76' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF63' stroke-opacity='0.065' stroke-width='0.85'%3E%3Cpath d='M38 6 L46 30 L70 38 L46 46 L38 70 L30 46 L6 38 L30 30 Z'/%3E%3Crect x='23' y='23' width='30' height='30' transform='rotate(45 38 38)'/%3E%3Ccircle cx='38' cy='38' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Primary action button: Deep Petrol-Teal in light mode, Muted Champagne Gold in dark mode */
+.btn-primary {
+  background: linear-gradient(135deg, #165B6E 0%, #10414E 100%);
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(16, 42, 62, 0.12), 0 8px 20px -10px rgba(19, 78, 94, 0.45);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #134E5E 0%, #0C343F 100%);
+}
+.dark .btn-primary {
+  background: linear-gradient(135deg, #DFBF75 0%, #C79F4F 100%);
+  color: #0C161F;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 20px -10px rgba(212, 175, 99, 0.35);
+}
+.dark .btn-primary:hover {
+  background: linear-gradient(135deg, #D4AF63 0%, #BA9141 100%);
+}
+
+/* Subtle refined card elevation */
+.card-elevated {
+  box-shadow: 0 1px 2px rgba(16, 42, 62, 0.03), 0 10px 28px -18px rgba(16, 42, 62, 0.09);
+}
+.dark .card-elevated {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 12px 28px -18px rgba(0, 0, 0, 0.45);
+}
+
+/* Subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 42, 62, 0.16);
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 99, 0.24);
+}
+
+/* Print / PDF Export Styles */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #102A3E !important;
+    direction: rtl !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

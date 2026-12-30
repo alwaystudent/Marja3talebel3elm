@@ -1,0 +1,347 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'kbentah26@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.size() >= 4 && val.size() <= 16 && val.matches('^#[0-9a-fA-F]{3,8}$');
+    }
+    function isValidCategory(val) {
+      return val in ['arkan', 'wajibat', 'shurut', 'sunan', 'taqsimat', 'qawaid', 'taarif', 'mawani'];
+    }
+    function isValidBookType(val) {
+      return val in ['متن', 'شرح', 'حاشية', 'موسوعة', 'منظومة', 'مختصر', 'تفسير', 'حديث'];
+    }
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+    function isValidBreakdownList(arr) {
+      return arr is list && arr.size() <= 25 && (
+        arr.size() == 0 || (
+          arr[0] is map &&
+          arr[0].keys().hasAll(['title', 'detail', 'category']) &&
+          arr[0].keys().hasOnly(['title', 'detail', 'category']) &&
+          arr[0].title is string && arr[0].title.size() <= 140 &&
+          arr[0].detail is string && arr[0].detail.size() <= 600 &&
+          isValidCategory(arr[0].category)
+        )
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidDiscipline(data) {
+      return data.keys().hasAll(['id', 'name', 'subtitle', 'accentColor', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'subtitle', 'accentColor', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.subtitle is string && data.subtitle.size() <= 200 &&
+        isValidHexColor(data.accentColor) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTerm(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'disciplineId', 'category', 'linguisticDef', 'technicalDef',
+          'evidence', 'sourceCitation', 'scholarName', 'bookTitle', 'madhhabOrEra',
+          'breakdownTitle', 'breakdown', 'tags', 'featured', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'disciplineId', 'category', 'linguisticDef', 'technicalDef',
+          'evidence', 'sourceCitation', 'scholarName', 'bookTitle', 'madhhabOrEra',
+          'breakdownTitle', 'breakdown', 'tags', 'featured', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        isValidId(data.disciplineId) &&
+        isValidCategory(data.category) &&
+        data.linguisticDef is string && data.linguisticDef.size() <= 600 &&
+        data.technicalDef is string && data.technicalDef.size() >= 1 && data.technicalDef.size() <= 1600 &&
+        data.evidence is string && data.evidence.size() <= 1000 &&
+        data.sourceCitation is string && data.sourceCitation.size() <= 240 &&
+        data.scholarName is string && data.scholarName.size() <= 120 &&
+        data.bookTitle is string && data.bookTitle.size() <= 160 &&
+        data.madhhabOrEra is string && data.madhhabOrEra.size() <= 80 &&
+        data.breakdownTitle is string && data.breakdownTitle.size() <= 120 &&
+        isValidBreakdownList(data.breakdown) &&
+        isBoundedStringList(data.tags, 10) &&
+        data.featured is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll(['termId', 'authorId', 'authorName', 'content', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['termId', 'authorId', 'authorName', 'content', 'createdAt', 'updatedAt']) &&
+        isValidId(data.termId) &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 1200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidScholar(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'kunya', 'era', 'years', 'school', 'specialty',
+          'biography', 'notableWorks', 'quote', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'kunya', 'era', 'years', 'school', 'specialty',
+          'biography', 'notableWorks', 'quote', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.kunya is string && data.kunya.size() <= 100 &&
+        data.era is string && data.era.size() <= 80 &&
+        data.years is string && data.years.size() <= 60 &&
+        data.school is string && data.school.size() <= 80 &&
+        data.specialty is string && data.specialty.size() <= 120 &&
+        data.biography is string && data.biography.size() >= 1 && data.biography.size() <= 2000 &&
+        isBoundedStringList(data.notableWorks, 15) &&
+        data.quote is string && data.quote.size() <= 400 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'author', 'disciplineId', 'bookType', 'century',
+          'volumes', 'editionNote', 'summary', 'keyTopics', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'author', 'disciplineId', 'bookType', 'century',
+          'volumes', 'editionNote', 'summary', 'keyTopics', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.author is string && data.author.size() >= 1 && data.author.size() <= 120 &&
+        isValidId(data.disciplineId) &&
+        isValidBookType(data.bookType) &&
+        data.century is string && data.century.size() <= 60 &&
+        data.volumes is string && data.volumes.size() <= 40 &&
+        data.editionNote is string && data.editionNote.size() <= 160 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1200 &&
+        isBoundedStringList(data.keyTopics, 12) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTermNote(data) {
+      return data.keys().hasAll(['userId', 'termId', 'note', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'termId', 'note', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        isValidId(data.termId) &&
+        data.note is string && data.note.size() >= 1 && data.note.size() <= 2000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data) {
+      return data.keys().hasAll(['userId', 'termId', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'termId', 'createdAt']) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        isValidId(data.termId) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPrivateProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'displayName', 'email', 'updatedAt']) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Admin Registry (read-only for self/admin, writes blocked from clients) ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Public Scholarly Disciplines ---
+    match /disciplines/{disciplineId} {
+      allow get: if isValidId(disciplineId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(disciplineId) && isValidDiscipline(incoming()) &&
+        incoming().id == disciplineId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(disciplineId) && isValidDiscipline(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'subtitle', 'accentColor', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(disciplineId);
+    }
+
+    // --- Public Sharia Terms & Divisions ---
+    match /terms/{termId} {
+      allow get: if isValidId(termId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(termId) && isValidTerm(incoming()) &&
+        incoming().id == termId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (exists(/databases/$(database)/documents/disciplines/$(incoming().disciplineId)) ||
+          existsAfter(/databases/$(database)/documents/disciplines/$(incoming().disciplineId)));
+      allow update: if isAdmin() && isValidId(termId) && isValidTerm(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'disciplineId', 'category', 'linguisticDef', 'technicalDef',
+          'evidence', 'sourceCitation', 'scholarName', 'bookTitle', 'madhhabOrEra',
+          'breakdownTitle', 'breakdown', 'tags', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(termId);
+
+      // --- Public Comments on a Term (no PII) ---
+      match /comments/{commentId} {
+        allow get: if isValidId(termId) && isValidId(commentId);
+        allow list: if true;
+        allow create: if isVerified() && isValidId(termId) && isValidId(commentId) &&
+          isValidComment(incoming()) &&
+          incoming().termId == termId &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/terms/$(termId));
+        allow update: if isVerified() && isValidId(termId) && isValidId(commentId) &&
+          isValidComment(incoming()) &&
+          (
+            isAdmin() || (
+              existing().authorId == request.auth.uid &&
+              incoming().termId == existing().termId &&
+              incoming().authorId == existing().authorId &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerified() && isValidId(termId) && isValidId(commentId) &&
+          (isAdmin() || existing().authorId == request.auth.uid);
+      }
+    }
+
+    // --- Public Scholar Biographies ---
+    match /scholars/{scholarId} {
+      allow get: if isValidId(scholarId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(scholarId) && isValidScholar(incoming()) &&
+        incoming().id == scholarId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(scholarId) && isValidScholar(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'kunya', 'era', 'years', 'school', 'specialty',
+          'biography', 'notableWorks', 'quote', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(scholarId);
+    }
+
+    // --- Public Book Index ---
+    match /books/{bookId} {
+      allow get: if isValidId(bookId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(bookId) && isValidBook(incoming()) &&
+        incoming().id == bookId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (exists(/databases/$(database)/documents/disciplines/$(incoming().disciplineId)) ||
+          existsAfter(/databases/$(database)/documents/disciplines/$(incoming().disciplineId)));
+      allow update: if isAdmin() && isValidId(bookId) && isValidBook(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'author', 'disciplineId', 'bookType', 'century',
+          'volumes', 'editionNote', 'summary', 'keyTopics', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(bookId);
+    }
+
+    // --- Strictly Private User Data (PII & Personal Study Notes) ---
+    match /users/{userId}/termNotes/{termId} {
+      allow get: if isOwner(userId) && isValidId(termId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isVerified() && isValidId(termId) &&
+        isValidTermNote(incoming()) &&
+        incoming().userId == userId &&
+        incoming().termId == termId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) && isVerified() && isValidId(termId) &&
+        isValidTermNote(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().termId == existing().termId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isVerified() && isValidId(termId);
+    }
+
+    match /users/{userId}/bookmarks/{termId} {
+      allow get: if isOwner(userId) && isValidId(termId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isVerified() && isValidId(termId) &&
+        isValidBookmark(incoming()) &&
+        incoming().userId == userId &&
+        incoming().termId == termId &&
+        incoming().createdAt == request.time;
+      allow delete: if isOwner(userId) && isVerified() && isValidId(termId);
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(docId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isVerified() && isValidId(docId) &&
+        isValidPrivateProfile(incoming()) &&
+        incoming().userId == userId &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) && isVerified() && isValidId(docId) &&
+        isValidPrivateProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if isOwner(userId) && isVerified() && isValidId(docId) &&
+        existing().userId == request.auth.uid;
+    }
+  }
+}

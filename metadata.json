@@ -1,0 +1,6 @@
+{
+  "name": "خزانة المصطلحات",
+  "description": "موسوعة تفاعلية لترتيب وفهرسة المصطلحات الشرعية والتقسيمات والأركان والواجبات والشروط حسب الفنون، مع تراجم العلماء وفهرس الكتب والبحث المتقدم والملاحظات الشخصية وتصدير PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

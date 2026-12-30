@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "Discipline": {
+      "title": "Discipline",
+      "description": "An Islamic scholarly discipline or science (فن شرعي).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "accentColor": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^#[0-9a-fA-F]{3,8}$" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "subtitle", "accentColor", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Term": {
+      "title": "Term",
+      "description": "A Sharia legal term with linguistic/technical definitions, color-coded taxonomy category, structured pillars/conditions/divisions, and citations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "disciplineId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": {
+          "type": "string",
+          "enum": ["arkan", "wajibat", "shurut", "sunan", "taqsimat", "qawaid", "taarif", "mawani"]
+        },
+        "linguisticDef": { "type": "string", "maxLength": 600 },
+        "technicalDef": { "type": "string", "minLength": 1, "maxLength": 1600 },
+        "evidence": { "type": "string", "maxLength": 1000 },
+        "sourceCitation": { "type": "string", "maxLength": 240 },
+        "scholarName": { "type": "string", "maxLength": 120 },
+        "bookTitle": { "type": "string", "maxLength": 160 },
+        "madhhabOrEra": { "type": "string", "maxLength": 80 },
+        "breakdownTitle": { "type": "string", "maxLength": 120 },
+        "breakdown": { "type": "array" },
+        "tags": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "disciplineId",
+        "category",
+        "linguisticDef",
+        "technicalDef",
+        "evidence",
+        "sourceCitation",
+        "scholarName",
+        "bookTitle",
+        "madhhabOrEra",
+        "breakdownTitle",
+        "breakdown",
+        "tags",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Public scholarly comment or benefit shared by a verified user on a term (no email or PII stored).",
+      "type": "object",
+      "properties": {
+        "termId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["termId", "authorId", "authorName", "content", "createdAt", "updatedAt"]
+    },
+    "Scholar": {
+      "title": "Scholar",
+      "description": "Concise biography of a classical or contemporary Islamic scholar (ترجمة مختصرة).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kunya": { "type": "string", "maxLength": 100 },
+        "era": { "type": "string", "maxLength": 80 },
+        "years": { "type": "string", "maxLength": 60 },
+        "school": { "type": "string", "maxLength": 80 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "biography": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "notableWorks": { "type": "array" },
+        "quote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "kunya", "era", "years", "school", "specialty", "biography", "notableWorks", "quote", "createdAt", "updatedAt"]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Entry in the Islamic scholarly book title index (فهرس عناوين الكتب).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "disciplineId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookType": {
+          "type": "string",
+          "enum": ["متن", "شرح", "حاشية", "موسوعة", "منظومة", "مختصر", "تفسير", "حديث"]
+        },
+        "century": { "type": "string", "maxLength": 60 },
+        "volumes": { "type": "string", "maxLength": 40 },
+        "editionNote": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "keyTopics": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "author", "disciplineId", "bookType", "century", "volumes", "editionNote", "summary", "keyTopics", "createdAt", "updatedAt"]
+    },
+    "TermNote": {
+      "title": "TermNote",
+      "description": "Strictly private personal study note written by a user for a specific term.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "termId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "note": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "termId", "note", "createdAt", "updatedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Private bookmarked term marker for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "termId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "termId", "createdAt"]
+    },
+    "PrivateProfile": {
+      "title": "PrivateProfile",
+      "description": "Private user account info (isolated PII such as email).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/disciplines/{disciplineId}": {
+      "schema": { "$ref": "#/entities/Discipline" },
+      "description": "Catalog of Islamic disciplines/sciences (public read, admin write)."
+    },
+    "/terms/{termId}": {
+      "schema": { "$ref": "#/entities/Term" },
+      "description": "Catalog of Sharia terms and color-coded divisions (public read, admin write)."
+    },
+    "/terms/{termId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Public scholarly comments on a term (public read, verified user create, owner/admin update/delete)."
+    },
+    "/scholars/{scholarId}": {
+      "schema": { "$ref": "#/entities/Scholar" },
+      "description": "Brief biographies of Islamic scholars (public read, admin write)."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Index of Islamic scholarly book titles (public read, admin write)."
+    },
+    "/users/{userId}/termNotes/{termId}": {
+      "schema": { "$ref": "#/entities/TermNote" },
+      "description": "Strictly private personal notes per user and term."
+    },
+    "/users/{userId}/bookmarks/{termId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Strictly private bookmarked terms per user."
+    },
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateProfile" },
+      "description": "Strictly private user profile isolating email PII."
+    }
+  }
+}
